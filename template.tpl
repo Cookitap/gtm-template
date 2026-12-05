@@ -56,6 +56,198 @@ ___TEMPLATE_PARAMETERS___
   },
   {
     "type": "GROUP",
+    "name": "defaultsGroup",
+    "displayName": "Default consent state",
+    "groupStyle": "ZIPPY_CLOSED",
+    "subParams": [
+      {
+        "type": "LABEL",
+        "name": "defaultsLabel",
+        "displayName": "Every consent type is denied everywhere until the visitor decides. A row changes the default in its regions only. Rows with granted work only when the banner area below is EEA, UK and Switzerland only, and only for regions outside that area; any other row that grants something is ignored."
+      },
+      {
+        "type": "SELECT",
+        "name": "bannerArea",
+        "displayName": "Where the Cookitap banner shows (as set in the Cookitap dashboard)",
+        "selectItems": [
+          {
+            "value": "everywhere",
+            "displayValue": "Everywhere"
+          },
+          {
+            "value": "eea_uk_ch",
+            "displayValue": "EEA, UK and Switzerland only"
+          }
+        ],
+        "simpleValueType": true,
+        "defaultValue": "everywhere",
+        "help": "Must be the same as the banner area of the site in the Cookitap dashboard. With Everywhere no row may grant consent."
+      },
+      {
+        "type": "PARAM_TABLE",
+        "name": "defaults",
+        "displayName": "Exceptions",
+        "paramTableColumns": [
+          {
+            "param": {
+              "type": "TEXT",
+              "name": "region",
+              "displayName": "Regions",
+              "simpleValueType": true,
+              "valueHint": "US-CA, BR",
+              "help": "Comma-separated ISO 3166-2 codes: a country (BR) or a part of one (US-CA). A row without regions or with any other code (EU, UK) is ignored."
+            },
+            "isUnique": true
+          },
+          {
+            "param": {
+              "type": "SELECT",
+              "name": "ad_storage",
+              "displayName": "ad_storage",
+              "selectItems": [
+                {
+                  "value": "denied",
+                  "displayValue": "denied"
+                },
+                {
+                  "value": "granted",
+                  "displayValue": "granted"
+                }
+              ],
+              "simpleValueType": true,
+              "defaultValue": "denied"
+            },
+            "isUnique": false
+          },
+          {
+            "param": {
+              "type": "SELECT",
+              "name": "ad_user_data",
+              "displayName": "ad_user_data",
+              "selectItems": [
+                {
+                  "value": "denied",
+                  "displayValue": "denied"
+                },
+                {
+                  "value": "granted",
+                  "displayValue": "granted"
+                }
+              ],
+              "simpleValueType": true,
+              "defaultValue": "denied"
+            },
+            "isUnique": false
+          },
+          {
+            "param": {
+              "type": "SELECT",
+              "name": "ad_personalization",
+              "displayName": "ad_personalization",
+              "selectItems": [
+                {
+                  "value": "denied",
+                  "displayValue": "denied"
+                },
+                {
+                  "value": "granted",
+                  "displayValue": "granted"
+                }
+              ],
+              "simpleValueType": true,
+              "defaultValue": "denied"
+            },
+            "isUnique": false
+          },
+          {
+            "param": {
+              "type": "SELECT",
+              "name": "analytics_storage",
+              "displayName": "analytics_storage",
+              "selectItems": [
+                {
+                  "value": "denied",
+                  "displayValue": "denied"
+                },
+                {
+                  "value": "granted",
+                  "displayValue": "granted"
+                }
+              ],
+              "simpleValueType": true,
+              "defaultValue": "denied"
+            },
+            "isUnique": false
+          },
+          {
+            "param": {
+              "type": "SELECT",
+              "name": "functionality_storage",
+              "displayName": "functionality_storage",
+              "selectItems": [
+                {
+                  "value": "denied",
+                  "displayValue": "denied"
+                },
+                {
+                  "value": "granted",
+                  "displayValue": "granted"
+                }
+              ],
+              "simpleValueType": true,
+              "defaultValue": "denied"
+            },
+            "isUnique": false
+          },
+          {
+            "param": {
+              "type": "SELECT",
+              "name": "personalization_storage",
+              "displayName": "personalization_storage",
+              "selectItems": [
+                {
+                  "value": "denied",
+                  "displayValue": "denied"
+                },
+                {
+                  "value": "granted",
+                  "displayValue": "granted"
+                }
+              ],
+              "simpleValueType": true,
+              "defaultValue": "denied"
+            },
+            "isUnique": false
+          },
+          {
+            "param": {
+              "type": "SELECT",
+              "name": "security_storage",
+              "displayName": "security_storage",
+              "selectItems": [
+                {
+                  "value": "denied",
+                  "displayValue": "denied"
+                },
+                {
+                  "value": "granted",
+                  "displayValue": "granted"
+                }
+              ],
+              "simpleValueType": true,
+              "defaultValue": "denied"
+            },
+            "isUnique": false
+          }
+        ],
+        "newRowButtonText": "Add exception",
+        "newRowTitle": "New exception",
+        "editRowTitle": "Exception"
+      }
+    ]
+  },
+  {
+    "type": "GROUP",
     "name": "advancedGroup",
     "displayName": "Google settings",
     "groupStyle": "ZIPPY_CLOSED",
@@ -156,15 +348,51 @@ const storedGcm = (siteKey) => {
 
 const uet = (command, value) => createQueue('uetq')('consent', command, {ad_storage: value});
 
-// Denied everywhere: where the banner asks at all is a setting of the site, which the banner script applies.
+// The banner area eea_uk_ch of the dashboard (settings.region of the banner script): the banner always asks there.
+const ASKS = ('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE ' +
+  'IS LI NO GB GI JE GG IM CH AX GF GP MQ RE YT MF').split(' ');
+
+// AA or AA-XXX (ISO 3166-2), so the guard does not depend on how Google reads other codes. EU and UK are
+// reserved in ISO 3166-1, not assigned.
+const iso = (r) => {
+  const p = r.split('-');
+  return p.length <= 2 && p[0].length === 2 && only(p[0], UPPER) && ['EU', 'UK'].indexOf(p[0]) < 0 &&
+      (p.length === 1 || p[1].length > 0 && p[1].length < 4 && only(p[1], UPPER + '0123456789'));
+};
+
+// Denied everywhere; the rows of the table only add exceptions for the regions they name. The tag cannot see
+// the banner area of the site, so it trusts the field and never grants where the banner may ask.
 const setDefaults = () => {
   // GTM's makeInteger turns text such as 'soon' into 0, so the value counts only when it reads back the same.
-  const wait = makeInteger(data.waitForUpdate);
-  const denied = state(() => false);
-  denied.wait_for_update = makeString(wait) === makeString(data.waitForUpdate) && wait >= 0 ? wait : 500;
+  const n = makeInteger(data.waitForUpdate);
+  const wait = makeString(n) === makeString(data.waitForUpdate) && n >= 0 ? n : 500;
+  const everywhere = data.bannerArea !== 'eea_uk_ch';
+  const defaults = [state(() => false)];
+  (data.defaults || []).forEach(row => {
+    const region = makeString(row.region || '').split(',')
+        .map(r => r.trim().toUpperCase())
+        .filter(r => r);
+    if (!region.length) return log('Cookitap: a default row without regions is ignored');
+    const bad = region.filter(r => !iso(r));
+    if (bad.length) return log('Cookitap: a default row is ignored, not ISO 3166-2: ' + bad.join(', '));
+    if (TYPES.some(t => row[t] === 'granted')) {
+      if (everywhere) return log('Cookitap: a default row is ignored, it grants consent while the banner shows everywhere');
+      const asks = region.filter(r => ASKS.indexOf(r.split('-')[0]) >= 0);
+      if (asks.length) {
+        return log('Cookitap: a default row is ignored, it grants consent in ' + asks.join(', ') +
+            ', where the banner always asks');
+      }
+    }
+    const o = state(t => row[t] === 'granted');
+    o.region = region;
+    defaults.push(o);
+  });
   // Cookitap's ID from the Google CMP Partner Program, set before the default as in Google's example.
   gtagSet('developer_id.dNDQ1Mj', true);
-  setDefaultConsentState(denied);
+  defaults.forEach(o => {
+    o.wait_for_update = wait;
+    setDefaultConsentState(o);
+  });
   uet('default', 'denied');
 };
 
@@ -847,6 +1075,70 @@ scenarios:
     });
 
     assertThat(waits).isEqualTo([800, 0, 500, 500]);
+- name: with the banner everywhere, or the field empty or unknown, no row grants
+  code: |-
+    ['everywhere', undefined, 'EEA_UK_CH'].forEach(area => {
+      arrange({});
+      const calls = [];
+      mock('setDefaultConsentState', o => {
+        calls.push(o);
+      });
+      mockData.bannerArea = area;
+      mockData.defaults = [{region: 'US-CA', analytics_storage: 'granted'}, {region: 'BR', ad_storage: 'denied'}];
+      runCode(mockData);
+
+      assertThat(calls.length, area).isEqualTo(2);
+      assertThat(calls[0]).isEqualTo(DENIED);
+      assertThat(calls[1].region).isEqualTo(['BR']);
+    });
+    assertApi('logToConsole').wasCalledWith('Cookitap: a default row is ignored, it grants consent while the banner shows everywhere');
+- name: with the banner in the EEA, UK and Switzerland a row outside it grants
+  code: |-
+    arrange({});
+    const calls = [];
+    mock('setDefaultConsentState', o => {
+      calls.push(o);
+    });
+    mockData.bannerArea = 'eea_uk_ch';
+    mockData.defaults = [{region: ' us-ca, BR ,', analytics_storage: 'granted', ad_storage: 'denied'}];
+    runCode(mockData);
+
+    assertThat(calls.length).isEqualTo(2);
+    assertThat(calls[0]).isEqualTo(DENIED);
+    assertThat(calls[1].region).isEqualTo(['US-CA', 'BR']);
+    assertThat(calls[1].analytics_storage).isEqualTo('granted');
+    assertThat(calls[1].ad_storage).isEqualTo('denied');
+    assertThat(calls[1].wait_for_update).isEqualTo(500);
+- name: rows granting in the area, with other codes or without regions are ignored
+  code: |-
+    arrange({});
+    const calls = [];
+    mock('setDefaultConsentState', o => {
+      calls.push(o);
+    });
+    mockData.bannerArea = 'eea_uk_ch';
+    mockData.defaults = [
+      {region: 'US, pl-14', analytics_storage: 'granted'},
+      {region: 'ES-CN', ad_storage: 'granted'},
+      {region: 'UK', ad_storage: 'granted'},
+      {region: 'EU', ad_storage: 'denied'},
+      {region: 'EEA, US-CAL1, U1, -CA', ad_storage: 'granted'},
+      {region: '', analytics_storage: 'granted'},
+      {region: 'GB', ad_storage: 'denied'}
+    ];
+    runCode(mockData);
+
+    assertThat(calls.length).isEqualTo(2);
+    assertThat(calls[0]).isEqualTo(DENIED);
+    assertThat(calls[1].region).isEqualTo(['GB']);
+    [
+      'a default row is ignored, it grants consent in PL-14, where the banner always asks',
+      'a default row is ignored, it grants consent in ES-CN, where the banner always asks',
+      'a default row is ignored, not ISO 3166-2: UK',
+      'a default row is ignored, not ISO 3166-2: EU',
+      'a default row is ignored, not ISO 3166-2: EEA, US-CAL1, U1, -CA',
+      'a default row without regions is ignored'
+    ].forEach(m => assertApi('logToConsole').wasCalledWith('Cookitap: ' + m));
 - name: page with the Cookitap code is left alone
   code: |-
     const page = arrange({win: {cookitapSnippet: {v: 1, gtmBefore: false}}, cookies: [cookie('1111111', NOW / 1000 + 60)]});
@@ -897,7 +1189,8 @@ setup: |-
     siteKey: 'Ex4mpleSiteKey01',
     waitForUpdate: '500',
     adsDataRedaction: true,
-    urlPassthrough: false
+    urlPassthrough: false,
+    bannerArea: 'everywhere'
   };
   const DENIED = {
     ad_storage: 'denied',

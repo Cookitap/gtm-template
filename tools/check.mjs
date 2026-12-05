@@ -48,6 +48,7 @@ const fields = [];
 const used = [...code.matchAll(/\bdata\.(\w+)/g)].map((m) => m[1]).filter((n) => !n.startsWith('gtmOn'));
 for (const n of new Set(used)) check(fields.includes(n), `code reads data.${n}, no such field`);
 for (const n of fields) check(used.includes(n), `field ${n} is never read`);
+const columns = params.flatMap((p) => p.subParams ?? []).find((p) => p.name === 'defaults')?.paramTableColumns.map((c) => c.param.name);
 
 // Sandboxed JavaScript: ES5.1 with const, let and arrows; no globals, no new, no this, no regular expressions,
 // and only the methods of its standard library. A list of known traps, not a parser: the editor has the last word.
@@ -108,6 +109,11 @@ check(isDeepStrictEqual(urls, literal('LOADER')), `inject_script allows ${urls},
 check(urls.every((u) => u.startsWith('https://cdn.cookitap.pl/')), 'inject_script: not our host');
 const writable = param('access_consent', 'consentTypes').filter((t) => t.write).map((t) => t.consentType);
 for (const t of [...literal('TYPES'), 'wait_for_update']) check(writable.includes(t), `access_consent: no write for ${t}`);
+check(isDeepStrictEqual(columns, ['region', ...literal('TYPES')]), `defaults table columns are ${columns}`);
+const area = params.flatMap((p) => p.subParams ?? []).find((p) => p.name === 'bannerArea');
+check(isDeepStrictEqual(area?.selectItems.map((i) => i.value), ['everywhere', 'eea_uk_ch']) && area.defaultValue === 'everywhere', 'bannerArea: everywhere (default) and eea_uk_ch expected');
+const asks = literal('ASKS').join(' ').split(' ').filter(Boolean);
+check(asks.length === 43 && new Set(asks).size === 43, `ASKS has ${asks.length} codes, 43 expected`);
 const globals = Object.fromEntries(param('access_globals', 'keys').map((k) => [k.key, k]));
 // Tag Manager checks read and write on setInWindow, though the call only writes (Cookitap/app#352).
 const access = { copyFromWindow: ['read'], setInWindow: ['read', 'write'], createQueue: ['read', 'write'] };

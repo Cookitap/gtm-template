@@ -39,20 +39,25 @@ TikTok, LinkedIn, Hotjar and so on) require consent in their own Consent Setting
 | Field | Default | What it does |
 |---|---|---|
 | Site key | none | points to the banner configuration and the consent cookie of the site |
+| Where the Cookitap banner shows | Everywhere | must be the same as the banner area of the site in the Cookitap dashboard |
+| Default consent state | no rows: denied everywhere | a row sets the default in the regions it names (comma-separated ISO 3166-2 codes such as `BR` or `US-CA`); everywhere else stays denied |
 | Wait for update | 500 ms | `wait_for_update`: how long Google tags wait for the stored choice |
 | Redact ads data | on | `ads_data_redaction` |
 | Pass ad click information through URLs | off | `url_passthrough` |
 
-The default is denied everywhere and the tag has no setting for it. Where the banner is shown is the banner area
-setting of the site in the Cookitap dashboard (default: everywhere): outside that area the script grants consent
-on its own once it loads.
+Rows with "granted" work only when the banner shows in "EEA, UK and Switzerland only", and only for regions outside
+that area: there the banner does not show and the script grants consent on its own once it loads. With the banner
+everywhere (the default in the dashboard and in the tag), or for a region in the EEA, the United Kingdom or
+Switzerland, the tag ignores a row that grants anything and says so in the preview console. The whole row goes, its
+"denied" settings included. A row with a code that is not ISO 3166-2 (`EU`, `UK`; the United Kingdom is `GB`) is
+ignored as well. Set the field to the same banner area as in the dashboard: the tag cannot check it.
 
 ## What the tag does, in order
 
 1. The page already has the Cookitap code: done, it sets nothing.
 2. Sets the Cookitap developer ID from the Google CMP Partner Program (`developer_id.dNDQ1Mj`), then sends the
-   default state (every consent type denied, everywhere) through the GTM consent APIs, a denied
-   default for Microsoft UET, then `ads_data_redaction` and `url_passthrough` as set in the fields.
+   default state (every consent type denied everywhere, then the rows of the table) through the GTM consent APIs,
+   a denied default for Microsoft UET, then `ads_data_redaction` and `url_passthrough` as set in the fields.
 3. Wrong site key: done, the tag fails and consent stays at the default.
 4. The Cookitap script is already running on the page (without the code that sets the default): done, the script
    reports its own state.
