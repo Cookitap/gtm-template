@@ -15,7 +15,7 @@ for (const part of text.split(/^(?=___[A-Z_]+___$)/m)) {
   const name = /^___([A-Z_]+)___\n/.exec(part);
   if (name) sections[name[1]] = part.slice(name[0].length).trim();
 }
-const need = ['INFO', 'TEMPLATE_PARAMETERS', 'SANDBOXED_JS_FOR_WEB_TEMPLATE', 'WEB_PERMISSIONS', 'TESTS'];
+const need = ['TERMS_OF_SERVICE', 'INFO', 'TEMPLATE_PARAMETERS', 'SANDBOXED_JS_FOR_WEB_TEMPLATE', 'WEB_PERMISSIONS', 'TESTS'];
 for (const n of need) check(sections[n], `missing section ${n}`);
 if (errors.length) done();
 
@@ -117,7 +117,7 @@ for (const [, api, key] of code.matchAll(/\b(copyFromWindow|setInWindow|createQu
   for (const a of access[api]) check(globals[key]?.[a], `access_globals: ${api}('${key}') has no ${a} access`);
 }
 for (const k of Object.keys(globals)) check(touched.has(k), `access_globals: ${k} is not used`);
-for (const k of param('write_data_layer', 'keyPatterns')) check(code.includes(`gtagSet({${k}:`), `write_data_layer: ${k} is not used`);
+for (const k of param('write_data_layer', 'keyPatterns')) check(code.includes(`gtagSet({${k}:`) || code.includes(`gtagSet('${k}',`), `write_data_layer: ${k} is not used`);
 
 // ___TESTS___ is YAML in the one shape the editor exports: `- name:` with a `code: |-` block, then `setup: |-`.
 const block = (src, indent) =>

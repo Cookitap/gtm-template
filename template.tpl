@@ -1,3 +1,11 @@
+﻿___TERMS_OF_SERVICE___
+
+By creating or modifying this file you agree to Google Tag Manager's Community
+Template Gallery Developer Terms of Service available at
+https://developers.google.com/tag-manager/gallery-tos (or such other URL as
+Google may provide), as modified from time to time.
+
+
 ___INFO___
 
 {
@@ -8,7 +16,8 @@ ___INFO___
   "displayName": "Cookitap CMP",
   "brand": {
     "id": "brand_dummy",
-    "displayName": "Cookitap"
+    "displayName": "Cookitap",
+    "thumbnail": "data:image/png;base64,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\u003d\u003d"
   },
   "description": "Cookitap consent banner with Google Consent Mode v2: consent is denied by default before any Google tag fires, and a returning visitor keeps the stored choice. https://cookitap.com",
   "categories": [
@@ -153,6 +162,8 @@ const setDefaults = () => {
   const wait = makeInteger(data.waitForUpdate);
   const denied = state(() => false);
   denied.wait_for_update = makeString(wait) === makeString(data.waitForUpdate) && wait >= 0 ? wait : 500;
+  // Cookitap's ID from the Google CMP Partner Program, set before the default as in Google's example.
+  gtagSet('developer_id.dNDQ1Mj', true);
   setDefaultConsentState(denied);
   uet('default', 'denied');
 };
@@ -476,6 +487,10 @@ ___WEB_PERMISSIONS___
             "listItem": [
               {
                 "type": 1,
+                "string": "developer_id.dNDQ1Mj"
+              },
+              {
+                "type": 1,
                 "string": "ads_data_redaction"
               },
               {
@@ -751,6 +766,7 @@ scenarios:
 
     assertApi('setDefaultConsentState').wasCalledWith(DENIED);
     assertThat(page.updates).isEqualTo([]);
+    assertApi('gtagSet').wasCalledWith('developer_id.dNDQ1Mj', true);
     assertApi('gtagSet').wasCalledWith({ads_data_redaction: true});
     assertThat(page.uetq).isEqualTo(['consent', 'default', {ad_storage: 'denied'}]);
     assertThat(page.win.cookitapSnippet).isEqualTo({v: 1});
@@ -921,3 +937,5 @@ setup: |-
 ___NOTES___
 
 Cookitap CMP, https://github.com/Cookitap/gtm-template
+
+

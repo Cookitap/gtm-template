@@ -50,7 +50,8 @@ on its own once it loads.
 ## What the tag does, in order
 
 1. The page already has the Cookitap code: done, it sets nothing.
-2. Sends the default state (every consent type denied, everywhere) through the GTM consent APIs, a denied
+2. Sets the Cookitap developer ID from the Google CMP Partner Program (`developer_id.dNDQ1Mj`), then sends the
+   default state (every consent type denied, everywhere) through the GTM consent APIs, a denied
    default for Microsoft UET, then `ads_data_redaction` and `url_passthrough` as set in the fields.
 3. Wrong site key: done, the tag fails and consent stays at the default.
 4. The Cookitap script is already running on the page (without the code that sets the default): done, the script
@@ -102,25 +103,6 @@ tests"; the console under the list shows the result of each scenario.
 
 The editor exports the file from the same menu (Export). After a change in the editor, export it, replace
 `template.tpl` and run the check.
-
-## Icon
-
-The template has no icon yet. To add one, take a square PNG under 50 kB (Google's style guide asks for 48 to 96 px), encode
-it as a data URI and put it in `brand.thumbnail` of the `___INFO___` section:
-
-```bash
-printf 'data:image/png;base64,%s' "$(base64 < icon.png | tr -d '\n')"
-```
-
-```json
-"brand": {
-  "id": "brand_dummy",
-  "displayName": "Cookitap",
-  "thumbnail": "data:image/png;base64,..."
-}
-```
-
-The same can be done in the template editor: Info tab, the icon next to the name.
 
 ## Support
 
