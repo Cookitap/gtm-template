@@ -1,6 +1,8 @@
 homepage: "https://cookitap.com"
 documentation: "https://github.com/Cookitap/gtm-template#readme"
 versions:
+  - sha: 77a02c1c5aa73789d4012b14f8b1318084520672
+    changeNotes: Default consent state per region, with a guard that never grants consent where the banner asks.
   - sha: 2bc95deef2c4b52873eccb324b7738a97a3d957f
     changeNotes: Sets the Cookitap Google tag developer ID and adds the icon.
   - sha: 2004d88ad8c5bfe8678943e752ec3027b4a51c9f
