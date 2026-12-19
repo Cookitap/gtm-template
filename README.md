@@ -11,7 +11,19 @@ If you can paste code into the `<head>` of the site, do that instead (Cookitap d
 code on the page blocks scripts that live outside GTM. Do not use both. When the page already has the Cookitap
 code, the tag sees it and does nothing.
 
-## Import
+## From the gallery
+
+The template is in the
+[Community Template Gallery](https://tagmanager.google.com/gallery/#/owners/Cookitap/templates/gtm-template)
+as "Cookitap CMP".
+
+1. In GTM open the container of the site, go to Templates and click Search Gallery in the Tag Templates section.
+2. Find "Cookitap CMP", open it and click Add to workspace.
+
+When a new version reaches the gallery, GTM shows a notice in the workspace: review the changes and accept the
+update. A template edited in the container no longer gets updates.
+
+## Import (without the gallery)
 
 1. Download `template.tpl` from this repository.
 2. In GTM open the container of the site, go to Templates and click New in the Tag Templates section.
